@@ -4,7 +4,7 @@ import {requestText} from "./request-terminology.js?v=91955217970587502611902686
 import {createQuerySortingControl} from "./query-sorting.js?v=331865085574760660467463706444257593837";
 import {createOperationActions} from "./operation-actions.js?v=2026630561593422880079378453098791590";
 import {installProductTour} from "./product-tour.js?v=7154431140683941191";
-import {createDashboardTour} from "./tour-demo.js?v=2677142467159368221";
+import {createDashboardTour, createTourRequests} from "./tour-demo.js?v=2677142467159368221";
 import {createBarChart} from "./bar-chart.js?v=3217954903162854494";
 import {installToolbarIcons, setButtonIcon} from "./toolbar-icons.js?v=17145807429823737765";
 import {
@@ -73,7 +73,8 @@ const EMPTY_STATE_MESSAGES = Object.freeze([
     "This may be a good moment to add 'no N+1 issues' to your CLAUDE.md.",
 ]);
 
-let restoredLiveUpdatesSession = readPausedLiveUpdatesSession();
+const staticDemo = window.nplusoneStaticDemo === true;
+let restoredLiveUpdatesSession = staticDemo ? null : readPausedLiveUpdatesSession();
 let serverRowsById = new Map(
         (restoredLiveUpdatesSession?.serverRows ?? [])
                 .map(serverRow => [serverRow.id, serverRow]));
@@ -223,12 +224,18 @@ toggleLiveUpdatesButton.addEventListener("click", () => {
     }
 });
 
-connectToTelemetryStream({
+if (!staticDemo) connectToTelemetryStream({
     url: window.nPlusOneDetectorStreamUrl,
     onStatusChanged: updateConnectionStatus,
     onRowUpserts: handleRowUpserts
 });
 updateLiveUpdatesControl();
+if (staticDemo) {
+    applyRowUpserts({serverRowUpserts: createTourRequests(), unassociatedRowUpserts: []});
+    connectionStatus.textContent = "Demo data - no backend";
+    connectionStatus.className = "status status-connected";
+
+}
 render();
 installProductTour({beginDemo: rows => {
 

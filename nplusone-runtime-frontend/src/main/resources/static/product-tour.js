@@ -15,7 +15,7 @@ export function installProductTour({beginDemo}) {
     help.append(element("summary", "reload-button", "Help"));
     const start = button("Start tour", "tour-start", () => { help.open = false; launch(); });
     const faq = element("a", "tour-help-faq", "FAQ");
-    faq.href = "https://github.com/bl-g/NPlusOne/tree/main/faq-and-example-projects";
+    faq.href = "https://bl-g.github.io/NPlusOne/";
     faq.target = "_blank";
     faq.rel = "noopener noreferrer";
     faq.addEventListener("click", () => { help.open = false; });
@@ -46,7 +46,7 @@ export function installProductTour({beginDemo}) {
     } else {
         const skip = readStoredValue(sessionStorage, SKIP_LIVE_KEY) === "true";
         try { sessionStorage.removeItem(SKIP_LIVE_KEY); } catch {}
-        if (!skip && readStoredValue(localStorage, HIDE_STARTUP_KEY) !== "true") queueMicrotask(launch);
+        if (window.nplusoneStaticDemo || (!skip && readStoredValue(localStorage, HIDE_STARTUP_KEY) !== "true")) queueMicrotask(launch);
     }
 }
 function createTour({beginDemo, onClose}) {
@@ -207,7 +207,7 @@ function createTour({beginDemo, onClose}) {
             if (text.includes("[FAQ]")) {
                 const [before, after] = text.split("[FAQ]");
                 const link = element("a", "tour-faq", "FAQ");
-                link.href = "https://github.com/bl-g/NPlusOne/tree/main/faq-and-example-projects";
+                link.href = "https://bl-g.github.io/NPlusOne/";
                 link.target = "_blank"; link.rel = "noopener noreferrer";
                 p.append(document.createTextNode(before), link, document.createTextNode(after));
             } else {
