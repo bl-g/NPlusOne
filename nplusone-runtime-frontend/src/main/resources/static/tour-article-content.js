@@ -1,8 +1,8 @@
-// Text and diagrams from faq-and-example-projects/README.md, sections n-plus-one-def and query-duration.
+// Text and diagrams from docs/index.html, sections n-plus-one-def and query-duration.
 export const TOUR_ARTICLES = {
     "patterns": {
         "title": "What is a N+1 query pattern, and how does NPlusOne identify it?",
-        "sourceUrl": "https://github.com/bl-g/NPlusOne/tree/main/faq-and-example-projects#n-plus-one-def",
+        "sourceUrl": "https://bl-g.github.io/NPlusOne/#n-plus-one-def",
         "blocks": [
             {
                 "type": "paragraph",
@@ -28,7 +28,7 @@ export const TOUR_ARTICLES = {
     },
     "query-time": {
         "title": "How is the query duration defined?",
-        "sourceUrl": "https://github.com/bl-g/NPlusOne/blob/main/faq-and-example-projects/README.md#query-duration",
+        "sourceUrl": "https://bl-g.github.io/NPlusOne/#query-duration",
         "blocks": [
             {
                 "type": "paragraph",

@@ -6,7 +6,7 @@
 [![Java](https://img.shields.io/badge/Java-17+-orange.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-[**Test assertions**](#test-assertions-details) ◇ [Usage](#test-usage) ◇ [Architecture](#test-impl) ◆ [FAQ](faq-and-example-projects) ◆ [**Runtime monitor**](#runtime-detection-details) ◇ [Usage](#runtime-usage) ◇ [Architecture](#runtime-impl)
+[**Test assertions**](#test-assertions-details) ◇ [Usage](#test-usage) ◇ [Architecture](#test-impl) ◆ [FAQ](https://bl-g.github.io/NPlusOne/) ◆ [**Runtime monitor**](#runtime-detection-details) ◇ [Usage](#runtime-usage) ◇ [Architecture](#runtime-impl)
 
 </div>
 
@@ -101,17 +101,17 @@ Finally, annotate the relevant test methods with `@AssertNoNPlusOneQueryPatterns
 - JUnit 5 & 6: annotate the class with `@ExtendWith(NPlusOneTestJupiterExtension.class)`
 - JUnit 4: add the field: `@Rule public final NPlusOneQueriesJUnit4Rule detector = new NPlusOneQueriesJUnit4Rule();`
 
-See the [test assertions FAQ](faq-and-example-projects/README.md#test-assertions-faq) for examples and more guidance on how to get started, as well as answers to common questions:
+See the [test assertions FAQ](https://bl-g.github.io/NPlusOne/#test-assertions-faq) for examples and more guidance on how to get started, as well as answers to common questions:
 
-- [How do I get started with the test assertions?](faq-and-example-projects/README.md#quick-start-test-asserts)
-- [How do I configure the test assertions?](faq-and-example-projects/README.md#configure-test-asserts)
-- [How do I disable the test assertions?](faq-and-example-projects/README.md#disable-test-asserts)
-- [How do I exclude SQL noise, such as queries from the test setup?](faq-and-example-projects/README.md#avoid-sql-noise)
-- [How do I reuse an `@AssertNoNPlusOneQueryPatterns` configuration?](faq-and-example-projects/README.md#reuse-annotation-config)
-- [What changes does NPlusOne require when migrating from JUnit 4 to JUnit 5?](faq-and-example-projects/README.md#junit-4-to-5)
-- [What happens if a test fails for a reason other than N+1 issues?](faq-and-example-projects/README.md#test-failure)
-- [Why does my test pass even though I expect an N+1 issue?](faq-and-example-projects/README.md#no-test-assertions)
-- [How do I debug the test assertions?](faq-and-example-projects/README.md#debug-test-assertions)
+- [How do I get started with the test assertions?](https://bl-g.github.io/NPlusOne/#quick-start-test-asserts)
+- [How do I configure the test assertions?](https://bl-g.github.io/NPlusOne/#configure-test-asserts)
+- [How do I disable the test assertions?](https://bl-g.github.io/NPlusOne/#disable-test-asserts)
+- [How do I exclude SQL noise, such as queries from the test setup?](https://bl-g.github.io/NPlusOne/#avoid-sql-noise)
+- [How do I reuse an `@AssertNoNPlusOneQueryPatterns` configuration?](https://bl-g.github.io/NPlusOne/#reuse-annotation-config)
+- [What changes does NPlusOne require when migrating from JUnit 4 to JUnit 5?](https://bl-g.github.io/NPlusOne/#junit-4-to-5)
+- [What happens if a test fails for a reason other than N+1 issues?](https://bl-g.github.io/NPlusOne/#test-failure)
+- [Why does my test pass even though I expect an N+1 issue?](https://bl-g.github.io/NPlusOne/#no-test-assertions)
+- [How do I debug the test assertions?](https://bl-g.github.io/NPlusOne/#debug-test-assertions)
 
 <a id="test-impl"></a>
 ## High-level implementation overview
@@ -159,14 +159,14 @@ Use them as value for the JVM parameters `javaagent` respectively `otel.javaagen
 
 And that's it. Now send requests to your application that trigger JDBC queries, and browse to [localhost:8082](http://localhost:8082/) to view the NPlusOne's dashboards.
 
-See the [runtime monitor FAQ](faq-and-example-projects/README.md#run-time-faq) for more guidance on how to get started and answers to common questions:
-- [How do I get started with the runtime monitor?](faq-and-example-projects/README.md#quick-start-run-time-tool)
-- [How do I configure the runtime monitor?](faq-and-example-projects/README.md#configure-run-time-tool)
-- [How do I stop or update the Docker monitor without losing findings?](faq-and-example-projects/README.md#docker-monitor-lifecycle)
-- [How do I share my N+1 findings with my team?](faq-and-example-projects/README.md#share-findings)
-- [Can I use the detector when my application already uses OpenTelemetry?](faq-and-example-projects/README.md#existing-opentelemetry)
-- [Why aren't any findings appearing in the runtime monitor?](faq-and-example-projects/README.md#no-runtime-findings)
-- [How do I debug the runtime monitor?](faq-and-example-projects/README.md#debug-runtime-monitor)
+See the [runtime monitor FAQ](https://bl-g.github.io/NPlusOne/#run-time-faq) for more guidance on how to get started and answers to common questions:
+- [How do I get started with the runtime monitor?](https://bl-g.github.io/NPlusOne/#quick-start-run-time-tool)
+- [How do I configure the runtime monitor?](https://bl-g.github.io/NPlusOne/#configure-run-time-tool)
+- [How do I stop or update the Docker monitor without losing findings?](https://bl-g.github.io/NPlusOne/#docker-monitor-lifecycle)
+- [How do I share my N+1 findings with my team?](https://bl-g.github.io/NPlusOne/#share-findings)
+- [Can I use the detector when my application already uses OpenTelemetry?](https://bl-g.github.io/NPlusOne/#existing-opentelemetry)
+- [Why aren't any findings appearing in the runtime monitor?](https://bl-g.github.io/NPlusOne/#no-runtime-findings)
+- [How do I debug the runtime monitor?](https://bl-g.github.io/NPlusOne/#debug-runtime-monitor)
 
 <a id="runtime-impl"></a>
 ## High-level implementation overview
