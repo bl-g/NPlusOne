@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Set up NPlusOne, detect N+1 queries in Java applications, and troubleshoot runtime monitoring and test assertions."><title>NPlusOne · FAQ</title><link rel="icon" href="imgs/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="faq.css?v=b8516f978ec73905"><script src="faq.js?v=6066109afb607866" defer></script></head><body><a class="skip" href="#content">Skip to answers</a><header><a class="brand" href="#"><img src="imgs/logo.svg" alt="NPlusOne" width="110"></a><span>Documentation / FAQ</span><a class="tour-link" href="tour/">Try the interactive tour</a><a href="https://github.com/bl-g/NPlusOne">GitHub ↗</a></header><div class="layout"><aside><nav aria-label="FAQ questions"><a id="run-time-faq"></a>
+<p><strong>Runtime monitor</strong></p>
+<ul>
+<li><a href="#quick-start-run-time-tool">How do I get started with the runtime monitor?</a></li>
+<li><a href="#configure-run-time-tool">How do I configure the runtime monitor?</a></li>
+<li><a href="#dashboard-controls">How do the dashboard controls and date filters work?</a></li>
+<li><a href="#docker-monitor-lifecycle">How do I stop or update the Docker monitor without losing findings?</a></li>
+<li><a href="#share-findings">How do I share my N+1 findings with my team?</a></li>
+<li><a href="#no-runtime-findings">Why aren't any findings appearing in the runtime monitor?</a></li>
+<li><a href="#debug-runtime-monitor">How do I debug the runtime monitor?</a></li>
+<li><a href="#existing-opentelemetry">Can I use the detector when my application already uses OpenTelemetry?</a></li>
+</ul>
+<a id="test-assertions-faq"></a>
+<p><strong>Test assertions</strong></p>
+<ul>
+<li><a href="#quick-start-test-asserts">How do I get started with the test assertions?</a></li>
+<li><a href="#configure-test-asserts">How do I configure the test assertions?</a></li>
+<li><a href="#disable-test-asserts">How do I disable the test assertions?</a></li>
+<li><a href="#avoid-sql-noise">How do I exclude SQL noise, such as queries from the test setup?</a></li>
+<li><a href="#see-all-test-sql">How can I see every SQL query sent by a test?</a></li>
+<li><a href="#reuse-annotation-config">How do I reuse an @AssertNoNPlusOneQueryPatterns configuration?</a></li>
+<li><a href="#junit-4-to-5">What changes does NPlusOne require when migrating from JUnit 4 to JUnit 5?</a></li>
+<li><a href="#test-failure">What happens if a test fails for a different reason than N+1 issues?</a></li>
+<li><a href="#no-test-assertions">Why does my test pass even though I expect an N+1 issue?</a></li>
+<li><a href="#debug-test-assertions">How do I debug the test assertions?</a></li>
+</ul>
+<a id="other-faq"></a>
+<p><strong>Other questions</strong></p>
+<ul>
+<li><a href="#n-plus-one-def">What is a N+1 query pattern, and how does NPlusOne identify it?</a></li>
+<li><a href="#query-duration">How is the query duration defined?</a></li>
+</ul>
+</nav></aside><main id="content"><h1>FAQ</h1>
+<a id="intro"></a>
+<h2>Intro</h2>
+<p>This FAQ explains how to get started with NPlusOne and resolve common issues.</p>
+<p>Did you encounter an issue not covered here, or do you have a tip to share? Feel free to open an issue or submit a pull request to expand this FAQ.</p>
+<a id="quick-start-run-time-tool"></a>
+<h2>How do I get started with the runtime monitor?</h2>
+<ol>
+<li>Download the OpenTelemetry Java agent and the NPlusOne extension.</li>
+<li>Start the NPlusOne backend and frontend with Docker Compose, or as separate Java processes.</li>
+<li>Start the application you want to monitor.</li>
+</ol>
+<p>Note: <em>no</em> changes to your application's source code are required.</p>
+<h3>1. Download the OpenTelemetry Java agent and the NPlusOne extension</h3>
+<p>Download the OpenTelemetry Java agent from <a href="https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases">its GitHub releases page</a>.</p>
+<p>Download the <code>opentelemetry-javaagent.jar</code> from the latest release.</p>
+<p>The NPlusOne extension for this Java agent can be downloaded from <a href="https://github.com/bl-g/NPlusOne/releases">this project's releases page</a>.</p>
+<p>Download the <code>nplusone-javaagent-extension-0.1.0-beta.4.jar</code>.</p>
+<h3>2. Start the NPlusOne backend and frontend</h3>
+<p>Download <a href="https://raw.githubusercontent.com/bl-g/NPlusOne/main/compose.yaml">compose.yaml</a>. With Docker and Docker Compose installed, run this command in the directory containing the file:</p>
+<pre><code class="language-shell">docker compose up -d</code></pre>
+<p>Open <a href="http://localhost:8082">http://localhost:8082</a>. The backend API uses port <code>8081</code>, and the OTLP/gRPC receiver uses port <code>4317</code>.
+All ports are bound to localhost. Findings persist in a Docker named volume. No local Java installation is needed for these containers;
+the application you monitor still needs Java and the agents from step 1.</p>
+<h4>Alternative: separate Java processes</h4>
+<p>If you have cloned this project, run the below commands from the repository root in separate PowerShell terminals.</p>
+<p>Backend (or <code>./gradlew</code> on Linux/macOS):</p>
+<pre><code class="language-shell">.\gradlew.bat :nplusone-runtime-backend:bootRun</code></pre>
+<p>Frontend:</p>
+<pre><code class="language-shell">.\gradlew.bat :nplusone-runtime-frontend:bootRun</code></pre>
+<p>Alternatively, download the backend and frontend JARs from <a href="https://github.com/bl-g/NPlusOne/releases">this project's releases page</a>
+and run each in a separate terminal:</p>
+<pre><code class="language-shell">java -jar nplusone-runtime-backend-0.1.0-beta.4.jar</code></pre>
+<p>Then start the frontend:</p>
+<pre><code class="language-shell">java -jar nplusone-runtime-frontend-0.1.0-beta.4.jar</code></pre>
+<h3>3. Start the application you want to monitor</h3>
+<p>Start your application with the OpenTelemetry Java agent and the NPlusOne extension. This example uses Bash line continuations;
+in PowerShell, put the command on one line or replace each trailing <code>\</code> with a backtick.</p>
+<pre><code class="language-shell">java \
+  -javaagent:/path/to/opentelemetry-javaagent.jar \
+  -Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0-beta.4.jar \
+  -Dotel.service.name=my-app \
+  -Dotel.exporter.otlp.endpoint=http://localhost:4317 \
+  -Dotel.exporter.otlp.protocol=grpc \
+  -Dotel.metrics.exporter=none \
+  -Dotel.logs.exporter=none \
+  -jar my-app.jar</code></pre>
+<p>This endpoint assumes your application runs on the host. Inside another container, <code>localhost</code> refers to that container;
+use an address that can reach the detector's OTLP receiver instead. The supplied Compose file publishes its ports only on the host's loopback interface.</p>
+<p>Send requests that execute JDBC queries, then open <a href="http://localhost:8082">http://localhost:8082</a> to view the results.</p>
+<a id="configure-run-time-tool"></a>
+<h2>How do I configure the runtime monitor?</h2>
+<p>For Docker Compose, create a <code>.env</code> file beside <code>compose.yaml</code> to select an image version or change host ports:</p>
+<pre><code class="language-properties">NPLUSONE_VERSION=latest
+NPLUSONE_FRONTEND_PORT=9082
+NPLUSONE_BACKEND_PORT=9081
+NPLUSONE_OTLP_PORT=5317</code></pre>
+<p>Run <code>docker compose up -d</code> again, open <code>http://localhost:9082</code>, and change the monitored application's OTLP endpoint to
+<code>http://localhost:5317</code>. Compose updates the browser's backend URL and the backend's allowed frontend origin to match.
+Container ports stay unchanged. Without overrides, the ports are <code>8082</code>, <code>8081</code>, and <code>4317</code>, respectively.</p>
+<p>Configure the backend and frontend with Spring properties, and configure the OpenTelemetry Java agent and the NPlusOne extension with
+JVM system properties. For containers, set backend/frontend properties through their <code>environment</code> entries in <code>compose.yaml</code>;
+the database path defaults to <code>/data/nplusone.db</code> in the backend image, on the persistent volume.
+For separate Java processes, the defaults below apply:</p>
+<ul>
+<li>Backend <code>server.port</code> (default: <code>8081</code>): HTTP API port. It must match the port used by the frontend's</li>
+</ul>
+<p><code>nplusone.backend-url</code>.</p>
+<ul>
+<li>Backend <code>nplusone.otlp-port</code> (default: <code>4317</code>): OTLP/gRPC receiver port. It must match the port in the application's</li>
+</ul>
+<p><code>otel.exporter.otlp.endpoint</code>.</p>
+<ul>
+<li>Backend <code>nplusone.database-path</code> (default: <code>nplusone.db</code>): path to the SQLite database file.</li>
+<li>Backend <code>nplusone.frontend-origin</code> (default: <code>http://localhost:8082</code>): allowed origin for frontend requests to the rows API.</li>
+<li>Backend <code>nplusone.live-updates.queue-capacity</code> (default: <code>10</code>, minimum: <code>1</code>): maximum queued delivery tasks per live</li>
+</ul>
+<p>subscriber, including heartbeats, in addition to one active send. A full queue closes the publisher and requests disconnection.
+This limits task count, not payload size.</p>
+<ul>
+<li>Backend <code>nplusone.live-updates.max-subscribers</code> (default: <code>10</code>, minimum: <code>1</code>): maximum registered live subscribers.</li>
+</ul>
+<p>Additional subscriptions receive HTTP <code>503</code>. Workers still exiting after a subscriber is removed are not included in this count.</p>
+<ul>
+<li>Frontend <code>server.port</code> (default: <code>8082</code>): frontend HTTP port. It must match the backend's <code>nplusone.frontend-origin</code>.</li>
+<li>Frontend <code>nplusone.backend-url</code> (default: <code>http://localhost:8081/api/rows</code>): URL of the backend rows API.</li>
+<li>Frontend <code>nplusone.ui.hide-proxy-frames</code> (default: <code>true</code>): hide recognized Spring CGLIB (<code>$SpringCGLIB$</code> followed by digits)</li>
+<p>and JDK (<code>$Proxy</code> followed by digits) proxy frames in the call tree. The backend classifies frames by their generated class names;
+no application classes are loaded by the backend. Visible children attach to the nearest visible ancestor, so <code>A &gt; proxy &gt; B/C</code>
+becomes <code>A &gt; B/C</code>. Lambda frames remain visible. Raw stored traces, stack-trace filters, SQL grouping, counts and timings are unchanged;
+the Table view still exposes the captured trace. Set <code>-Dnplusone.ui.hide-proxy-frames=false</code> on the frontend to show proxy frames again.
+This also applies to existing recordings when served by the updated backend; no recapture or database migration is needed.</p>
+<li>Frontend <code>nplusone.call.requests.tasks</code> (default: <code>false</code>): use Task wording instead of Request and show the briefcase (Tasks) filter.</li>
+<p>All includes unassociated SQL queries; Tasks excludes them. When false, the Tasks button is hidden. This replaces the old
+<code>nplusone.hide-server-operations</code> setting. For a standalone frontend, pass <code>-Dnplusone.call.requests.tasks=true</code> before
+<code>-jar</code>; in Compose, add <code>NPLUSONE_CALL_REQUESTS_TASKS: &quot;true&quot;</code> to the frontend service's environment.</p>
+<li>Agent <code>nplusone.stacktrace.application-package-prefixes</code> (default: empty): comma-separated application package prefixes whose stack frames</li>
+</ul>
+<p>are captured. Classes in those packages and their subpackages match, but <code>com.example.foo</code> does <em>not</em> match <code>com.example.foobar</code>.
+Set it to <code>*</code> to include all packages, subject to <code>nplusone.stacktrace.max-stack-frames</code>. When empty, known library packages are excluded instead.</p>
+<ul>
+<li>Agent <code>nplusone.stacktrace.max-stack-frames</code> (default: <code>100</code>, minimum: <code>1</code>): maximum number of application stack frames captured for each</li>
+</ul>
+<p>JDBC query.</p>
+<a id="dashboard-controls"></a>
+<h2>How do the dashboard controls and date filters work?</h2>
+<p>Hover over an icon to see its name. The view buttons select Table (grid), Tree (green branches), or Bar chart (colored bars).
+The Expand group controls all request groups; a request's own menu changes only that request. The Level button and number picker
+expand the tree to a chosen branching level.</p>
+<p>Use <strong>Source code</strong> in the header to link captured filenames to your local IntelliJ project. Enter the project name shown in IntelliJ and source folders relative to that project (for example, <code>selene-core/src/main/java</code>). Package or class prefixes select the folder, with the most specific matching prefix taking precedence; a blank prefix provides a default. Exact class prefixes can distinguish test classes that share their application's package.</p>
+<p>You can also paste a link from IntelliJ's <strong>Copy Path/Reference → Toolbox URL</strong>. NPlusOne fills in the project and, for conventional <code>src/main/java</code> or <code>src/test/java</code> layouts, suggests a source-folder mapping. Class-reference URLs (<code>fqn=</code>) fill in the project and package, but need a source folder entered manually because they contain no file path. An existing matching source-folder mapping is preserved. Check the inferred prefix before saving. Settings are stored in your browser and apply to both live and search views. <strong>JetBrains Toolbox must be installed and running.</strong> Links open your local checkout at the captured line, so use the source version matching the monitored application. Frames without a filename and line number, or without a matching mapping, remain plain text. This feature does not upload source code or display it inside the dashboard.</p>
+<p>In Table view, Request start combines the timestamp and formatted request duration in parentheses; the next column shows the request name. Task wording applies when enabled.</p>
+<p>The Bar chart's x-bar (x?) toggle, after the Sort by buttons, averages SQL and N+1 counts across loaded, filtered requests with the same name. Toggle it to return to individual requests. Searching or loading more rows updates those averages.</p>
+<p>In Table view, Sort SQLs sorts queries within each request by execution count (database with a blue <code>#</code>), cumulative duration
+(stopwatch), or first execution date (calendar). The up/down arrows select ascending/descending order. Request groups retain
+their order. The chart sorts requests by date, SQL count, or N+1 issue count; its axis groups let you set bounds or restore Auto.</p>
+<p>The funnel and chevron open or close Filters. Filter expressions hide matching rows; use <code>NOT</code> to search for matching data.
+The green check beside the funnel pauses the whole filter set without deleting its definitions. It becomes an amber pause icon;
+click that icon to resume. The per-filter plus/minus buttons apply or remove individual filters from the expression.
+Slowest X SQLs per request keeps the X query groups with the highest cumulative JDBC duration in each request. When Task wording
+is enabled, these labels refer to tasks instead. Timing percentages are based on the request/task duration or total query time,
+as indicated in each label; cumulative JDBC time can exceed the request/task duration when queries run in parallel.</p>
+<p>The pause icon in Live mode pauses incoming display updates and becomes a play icon to resume them. The eraser clears the
+currently displayed rows; stored findings remain available in Search mode. The magnifying glass with a separate arrow opens Search.
+From, To, and Search share a border; Load all is separate. Both dates are optional. From must not be later than To; equal values
+are allowed. Invalid ranges use the To field's standard browser validation popup, and the backend also validates them.
+These are browser-native date/time pickers: their format follows browser/OS settings, including whether they use AM/PM.
+Displayed result timestamps use day/month/year and 24-hour time; Search tree rows include the date as well as the time.</p>
+<p>Help &gt; Show tour walks through the controls using demo data. Next or Enter advances; when Next is disabled, Enter activates Skip
+to perform the required demo action. The tour restores the real dashboard state when it closes.</p>
+<a id="docker-monitor-lifecycle"></a>
+<h2>How do I stop or update the Docker monitor without losing findings?</h2>
+<p>Run these commands in the directory containing <code>compose.yaml</code>. To stop the monitor and keep its findings:</p>
+<pre><code class="language-shell">docker compose down</code></pre>
+<p>Start it again with <code>docker compose up -d</code>. The SQLite database is kept in the <code>nplusone-data</code> named volume.
+Do not add <code>--volumes</code> (or <code>-v</code>) to <code>down</code> if you want to keep that data.</p>
+<p>To download updated images and recreate the containers:</p>
+<pre><code class="language-shell">docker compose pull
+docker compose up -d</code></pre>
+<p>The default image tag is <code>latest</code>. To pin a release, set <code>NPLUSONE_VERSION</code> in <code>.env</code> beside <code>compose.yaml</code> before running these commands.</p>
+<a id="share-findings"></a>
+<h2>How do I share my N+1 findings with my team?</h2>
+<p>NPlusOne stores findings in SQLite. Stop the backend before copying the database file so that pending writes are flushed; do not
+copy only the main database file while it is running, because recent data may still be in SQLite's write-ahead log.</p>
+<p>Share the copied database file with your team. Team members can start their own backend with <code>nplusone.database-path</code> pointing to
+their local copy, then open the frontend and switch from the live view to the search view to find the saved results.</p>
+<a id="no-runtime-findings"></a>
+<h2>Why aren't any findings appearing in the runtime monitor?</h2>
+<p>Check that:</p>
+<ul>
+<li>The backend and frontend are running, and the frontend's <code>nplusone.backend-url</code> points to the backend.</li>
+<li>The monitored application starts with both <code>-javaagent:/path/to/opentelemetry-javaagent.jar</code> and <code>-Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0-beta.4.jar</code>.</li>
+<li><code>otel.javaagent.enabled</code> is not <code>false</code>, and trace exporting is enabled.</li>
+<li><code>otel.exporter.otlp.endpoint</code> points to the backend's OTLP port (default: <code>4317</code>), and <code>otel.exporter.otlp.protocol</code> is <code>grpc</code>.</li>
+<li>You have sent requests that execute JDBC queries. Queries from before the agent started are not captured.</li>
+<li><code>nplusone.stacktrace.application-package-prefixes</code> includes the relevant application packages.</li>
+</ul>
+<a id="debug-runtime-monitor"></a>
+<h2>How to debug the runtime monitor?</h2>
+<p>With Docker Compose, first check container status and logs:</p>
+<pre><code class="language-shell">docker compose ps
+docker compose logs --tail=100 backend frontend</code></pre>
+<p>To debug, enable <code>DEBUG</code> logging for <code>com.goosb.nplusone</code> in the backend's logging configuration. Look for:</p>
+<ul>
+<li><code>Received trace export</code>: confirms that traces reached the backend. If missing, check the application's OTLP endpoint, protocol, and trace exporter.</li>
+<li><code>Resolved ... JDBC spans and received ... server spans</code>: shows the JDBC and server spans available for processing. If no JDBC spans appear, check JDBC instrumentation and any errors about missing span attributes.</li>
+<li><code>Gathered upserts for ... rows</code>: shows how many rows were created or updated.</li>
+<li><code>SSE subscriber #... added</code>: confirms that a live-update connection reached the backend.</li>
+<li><code>Publishing runtime rows</code>: shows how many rows are being published and the number of active subscribers. If there are no subscribers, check the frontend's backend URL and whether live mode is open.</li>
+<li><code>Failed SSE delivery</code>: indicates that sending an update to a subscriber failed; the exception provides details.</li>
+</ul>
+<p>For agent diagnostics, also set <code>otel.javaagent.debug=true</code> in the monitored application's JVM. Agent logging is separate from backend logging. Look for:</p>
+<ul>
+<li><code>Installing N+1 runtime agent extension</code>: confirms that the extension loaded. If missing, check the application's <code>-javaagent</code> and <code>otel.javaagent.extensions</code> settings, and ensure <code>otel.javaagent.enabled</code> is not <code>false</code>.</li>
+<li><code>Configured JDBC stack capture</code>: shows the application package prefixes and maximum number of captured frames.</li>
+<li><code>Enriched JDBC span</code>: confirms that a JDBC span received a stack trace ID.</li>
+<li><code>Skipping JDBC stack capture</code>: indicates that no application stack frames matched. Check <code>nplusone.stacktrace.application-package-prefixes</code>.</li>
+</ul>
+<a id="existing-opentelemetry"></a>
+<h2>Can I use the detector when my application already uses OpenTelemetry?</h2>
+<p>Yes. If your application already uses the OpenTelemetry Java agent, add the NPlusOne extension to that agent rather than attaching a second agent:</p>
+<pre><code class="language-shell">-Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0-beta.4.jar</code></pre>
+<a id="quick-start-test-asserts"></a>
+<h2>How do I get started with the test assertions?</h2>
+<p>The test integration requires Java 17 or newer and supports JUnit 4 and JUnit 5. The extension created for JUnit 5 also works on JUnit 6.</p>
+<ol>
+<li>Apply the NPlusOne Gradle or Maven plugin and add the JUnit 4 or Jupiter integration dependency.</li>
+<li>Add <code>@AssertNoNPlusOneQueryPatterns</code> to the relevant tests.</li>
+</ol>
+<p>Add the annotation and register the JUnit 4 rule or Jupiter extension. A small refactor can help <a href="#avoid-sql-noise">exclude SQL noise</a>. Work on other threads must
+propagate the OpenTelemetry context (and finish before the test completes). This works out-of-the-box for most well-known
+<a href="https://opentelemetry.io/docs/zero-code/java/agent/supported-libraries/">Java/Kotlin libraries and frameworks</a>.</p>
+<h3>1. Configure the build plugin</h3>
+<p>Gradle Kotlin DSL: apply the Java and NPlusOne plugins in <code>build.gradle.kts</code>. The N+1 plugin attaches the test Java agent to test tasks. Add <code>testImplementation(&quot;com.goosb.nplusone:nplusone-test-junit-jupiter:0.1.0-beta.4&quot;)</code> for Jupiter or use <code>nplusone-test-junit4</code> for JUnit 4. Configure package prefixes to include your application and test code when needed.</p>
+<pre><code class="language-kotlin">plugins {
+    java
+    id(&quot;com.goosb.nplusone&quot;) version &quot;0.1.0-beta.4&quot;
+}
+
+nplusone {
+    applicationPackagePrefixes.set(&quot;test.com.foo,com.foo&quot;)
+}</code></pre>
+<p>For JUnit 5 or 6, configure <code>useJUnitPlatform()</code> on your test task if it is not already configured.</p>
+<p>Maven: add the plugin inside <code>&lt;build&gt;&lt;plugins&gt;</code>. Its <code>prepare-agent</code> goal runs during initialize, resolves and attaches the test agent,
+and disables telemetry exports. Keep test JVM forking enabled (<code>forkCount=0</code> is unsupported). Surefire's <code>test</code> and Failsafe's
+<code>integration-test</code> goals are configured automatically, preserving existing JVM arguments and execution-specific overrides.
+No Maven extension declaration or <code>nplusone.agentArgLine</code> placeholder is required. Existing explicit placeholders remain supported.</p>
+<pre><code class="language-xml">&lt;plugin&gt;
+    &lt;groupId&gt;com.goosb.nplusone&lt;/groupId&gt;
+    &lt;artifactId&gt;nplusone-plugin-maven&lt;/artifactId&gt;
+    &lt;version&gt;0.1.0-beta.4&lt;/version&gt;
+    &lt;configuration&gt;
+        &lt;applicationPackagePrefixes&gt;test.com.foo,com.foo&lt;/applicationPackagePrefixes&gt;
+    &lt;/configuration&gt;
+    &lt;executions&gt;
+        &lt;execution&gt;
+            &lt;goals&gt;&lt;goal&gt;prepare-agent&lt;/goal&gt;&lt;/goals&gt;
+        &lt;/execution&gt;
+    &lt;/executions&gt;
+&lt;/plugin&gt;</code></pre>
+<p>Also add <code>nplusone-test-junit-jupiter</code> (or <code>nplusone-test-junit4</code>) inside <code>&lt;dependencies&gt;</code>; the Maven plugin checks that its version matches the detector version:</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;com.goosb.nplusone&lt;/groupId&gt;
+    &lt;artifactId&gt;nplusone-test-junit-jupiter&lt;/artifactId&gt;
+    &lt;version&gt;0.1.0-beta.4&lt;/version&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre>
+<p>Run the tests through Gradle or Maven after annotating them.</p>
+<h3>2. Add <code>@AssertNoNPlusOneQueryPatterns</code> to the relevant tests</h3>
+<p>Add <code>@AssertNoNPlusOneQueryPatterns</code> to a test method or class. A class annotation applies to all of its test methods; a method annotation
+overrides the class configuration. By default, the test fails when it detects any N+1 query pattern.</p>
+<p>For Jupiter, register the extension on the test class or method with <code>@ExtendWith(NPlusOneTestJupiterExtension.class)</code>. Import both NPlusOne types from <code>com.goosb.nplusone.test</code> and <code>ExtendWith</code> from <code>org.junit.jupiter.api.extension</code>. Unannotated methods are ignored unless a class-level assertion configuration applies.</p>
+<p>JUnit 4 requires this rule:</p>
+<pre><code class="language-java">@Rule
+public final NPlusOneQueriesJUnit4Rule nplusone = new NPlusOneQueriesJUnit4Rule();</code></pre>
+<a id="annotation-attributes"></a>
+<p>The annotation has some optional attributes:</p>
+<ul>
+<li><code>maxNPlusOneIssues</code> (default: <code>0</code>, minimum: <code>0</code>): maximum number of N+1 query patterns allowed.</li>
+<li><code>nPlusOneQueryCount</code> (default: <code>2</code>, minimum: <code>1</code>): minimum number of queries with the same SQL (after any configured normalization)</li>
+</ul>
+<p>and captured call site that is considered an N+1 query pattern.</p>
+<ul>
+<li><code>includeSql</code> (default: includes all SQL): a <code>SqlFilter</code> implementation that selects the SQL queries to check. It must have a public</li>
+</ul>
+<p>no-argument constructor.</p>
+<ul>
+<li><code>includeStackTrace</code> (default: includes all stack traces): a <code>StackFrameFilter</code> implementation that selects stack traces to check. The filter</li>
+</ul>
+<p>receives one formatted application stack frame at a time; a stack trace is included if any frame matches. The filter implementation must have a
+public no-argument constructor.</p>
+<ul>
+<li><code>normalizeSql</code> (default: <code>DefaultSqlNormalizer</code>): a <code>SqlNormalizer</code> implementation that normalizes SQL before grouping queries into</li>
+</ul>
+<p>patterns. The default returns SQL unchanged, so whitespace, case, comments, and literals must match exactly. Supply a custom normalizer to
+opt into normalization. Custom normalizers must have a public no-argument constructor.</p>
+<a id="configure-test-asserts"></a>
+<h2>How do I configure the test assertions?</h2>
+<p>Set this property in the test JVM (see <a href="#disable-test-asserts">how to disable assertions</a>):</p>
+<ul>
+<li><code>nplusone.test.agent.disabled</code> (default: <code>false</code>): disables N+1 assertions when set to <code>true</code>.</li>
+</ul>
+<p>The Gradle plugin's <code>nplusone</code> extension also supports <code>enabled</code> (default: <code>true</code>), <code>nplusoneVersion</code> (default: <code>0.1.0-beta.4</code>), and <code>applicationPackagePrefixes</code>.
+The Maven plugin supports the same settings in its <code>&lt;configuration&gt;</code>.
+Maven's <code>nplusoneVersion</code> must match the chosen <code>nplusone-test-junit4</code> or <code>nplusone-test-junit-jupiter</code> dependency version.
+Setting <code>enabled</code> to <code>false</code> disables both instrumentation and assertions.</p>
+<p>The test agent also uses the runtime agent properties:</p>
+<ul>
+<li><code>nplusone.stacktrace.application-package-prefixes</code> (default: empty): comma-separated application package prefixes whose stack frames are</li>
+</ul>
+<p>captured. Classes in those packages and their subpackages match; for example, <code>com.example.foo</code> does not match <code>com.example.foobar</code>.
+Set it to <code>*</code> to include all packages, subject to <code>nplusone.stacktrace.max-stack-frames</code>. When empty, known library packages are excluded instead.</p>
+<ul>
+<li><code>nplusone.stacktrace.max-stack-frames</code> (default: <code>100</code>, minimum: <code>1</code>): maximum number of application stack frames captured for each JDBC</li>
+</ul>
+<p>query.</p>
+<p>See also:</p>
+<ul>
+<li><a href="#configure-run-time-tool">Runtime configuration</a>.</li>
+<li><a href="#annotation-attributes">Attributes of <code>@AssertNoNPlusOneQueryPatterns</code></a>.</li>
+<li><a href="#reuse-annotation-config">Reusing an annotation configuration</a>.</li>
+</ul>
+<a id="disable-test-asserts"></a>
+<h2>How do I disable the test assertions?</h2>
+<p>Set <code>nplusone.test.agent.disabled=true</code> to skip N+1 assertions, for example while diagnosing an unrelated failure.
+The Gradle plugin also omits the test agent when this property is set on the Gradle invocation.</p>
+<p><a href="https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html#promoteUserPropertiesToSystemProperties">Maven Surefire forwards command-line user properties to the test JVM by default</a>,
+so <code>mvn test -Dnplusone.test.agent.disabled=true</code> disables assertions. The Gradle plugin forwards this property to its test JVM.</p>
+<p>To disable both instrumentation and assertions in the build configuration,
+set <code>nplusone { enabled.set(false) }</code> in Gradle or <code>&lt;enabled&gt;false&lt;/enabled&gt;</code> in the Maven plugin configuration.
+For a single Gradle invocation, use <code>./gradlew test -Dnplusone.test.agent.disabled=true</code>.
+For Maven, use <code>mvn test -Dnplusone.enabled=false</code>; the plugin skips agent attachment and disables assertions.
+Maven still validates the detector version and the matching JUnit integration dependency when instrumentation is disabled.</p>
+<a id="avoid-sql-noise"></a>
+<h2>How do I exclude SQL noise, such as queries from the test setup?</h2>
+<p>A typical test has setup ('given'), an action ('when'), and assertions ('then'). Use <code>includeStackTrace</code> to select queries whose captured
+stack contains a frame from the tested action. Queries from setup or assertions are excluded if their stacks do not contain that frame.</p>
+<p>JUnit 5 captures the test method, excluding <code>@BeforeEach</code> and <code>@AfterEach</code>. The JUnit 4 rule also captures <code>@Before</code> and <code>@After</code>.
+Setup and assertions inside the test method are captured in both integrations.</p>
+<p>Similarly, health check queries and other SQL noise can be excluded from the N+1 query pattern count by using the <code>includeSql</code> attribute.</p>
+<pre><code class="language-java">import com.goosb.nplusone.test.attributes.StackFrameFilter;
+
+public class TestFoo {
+
+    public static class OnlyStackTracesFromTestFooBar implements StackFrameFilter {
+
+        @Override
+        public boolean include(String stackFrame) {
+            return stackFrame.contains(&quot;TestFoo.doBar(&quot;);
+        }
+    }
+
+    @Test
+    @AssertNoNPlusOneQueryPatterns(includeStackTrace = OnlyStackTracesFromTestFooBar.class)
+    public void testBar() {
+        // given: prepare test data
+
+        // when
+        doBar();
+
+        // then: verify the result
+    }
+
+    public void doBar() {
+        // Call the application code that executes the queries to check.
+    }
+}</code></pre>
+<p>Include the package containing <code>TestFoo</code> in <code>nplusone.stacktrace.application-package-prefixes</code> and capture enough stack frames to retain <code>doBar</code>.</p>
+<a id="see-all-test-sql"></a>
+<h2>How can I see every SQL query sent by a test?</h2>
+<p>The N+1 runtime monitor is specifically designed to show all SQL queries triggered by a running application,
+but you may also be interested to see which SQL queries are triggered by a certain test.
+For this purpose, the minimum value of <code>nPlusOneQueryCount</code> is <code>1</code> instead of the more obvious <code>2</code>.
+Set <code>nPlusOneQueryCount = 1</code> and leave <code>maxNPlusOneIssues</code> at its default of <code>0</code> (see below).
+If the test then triggers any captured SQL queries,
+the assertion fails and its message shows each query with its matching call site/stack trace.</p>
+<pre><code class="language-java">@AssertNoNPlusOneQueryPatterns(nPlusOneQueryCount = 1)</code></pre>
+<a id="reuse-annotation-config"></a>
+<h2>How do I reuse an @AssertNoNPlusOneQueryPatterns configuration?</h2>
+<p>Create a composed annotation with the configuration you want to reuse, then apply it to test methods or classes. JUnit 4 still requires the rule. For Jupiter, register the extension on the test class or add <code>@ExtendWith(NPlusOneTestJupiterExtension.class)</code> to the composed annotation.</p>
+<p>For example:</p>
+<pre><code class="language-java">@Retention(RetentionPolicy.RUNTIME)
+@Target({ElementType.METHOD, ElementType.TYPE})
+@AssertNoNPlusOneQueryPatterns(maxNPlusOneIssues = 1)
+public @interface AssertMaxOneNPlusOneQueryPatterns {}</code></pre>
+<p>Apply it to a test:</p>
+<pre><code class="language-java">@Test
+@AssertMaxOneNPlusOneQueryPatterns
+public void testFoo() {}</code></pre>
+<a id="junit-4-to-5"></a>
+<h2>What changes does NPlusOne require when migrating from JUnit 4 to JUnit 5?</h2>
+<p>Replace the <code>nplusone-test-junit4</code> dependency with <code>nplusone-test-junit-jupiter</code>. Remove the <code>@Rule NPlusOneQueriesJUnit4Rule</code> field and add <code>@ExtendWith(NPlusOneTestJupiterExtension.class)</code> to the test class. Keep the shared assertion annotations and their configuration.</p>
+<p>The Jupiter extension is registered explicitly; the shared <code>AssertNoNPlusOneQueryPatterns</code> annotation has no JUnit dependency.
+The build plugin configuration also stays the same.</p>
+<p>Note though: the capture window changes, since a JUnit 4 rule includes <code>@Before</code> and <code>@After</code>, while the JUnit 5 extension excludes the equivalent <code>@BeforeEach</code> and <code>@AfterEach</code>.</p>
+<a id="test-failure"></a>
+<h2>What happens if a test fails for a different reason than N+1 issues?</h2>
+<p>If the test already failed when the N+1 check runs, the detector skips its assertion and preserves the original error.
+It does not add a suppressed N+1 assertion error.</p>
+<a id="no-test-assertions"></a>
+<h2>Why does my test pass even though I expect an N+1 issue?</h2>
+<p>A test passes when the number of detected patterns does not exceed <code>maxNPlusOneIssues</code>. If you expected it to fail, check that:</p>
+<ul>
+<li><code>@AssertNoNPlusOneQueryPatterns</code> is applied to the test method or class. JUnit 4 also requires the <code>NPlusOneQueriesJUnit4Rule</code>; Jupiter requires <code>@ExtendWith(NPlusOneTestJupiterExtension.class)</code>.</li>
+<li>Neither <code>nplusone.test.agent.disabled=true</code> nor <code>otel.javaagent.enabled=false</code> is set.</li>
+<li>The repeated queries have the same SQL (after any configured normalization) and captured call site, and their count reaches <code>nPlusOneQueryCount</code>.</li>
+<li><code>includeSql</code> and <code>includeStackTrace</code> do not exclude the queries.</li>
+<li><code>nplusone.stacktrace.application-package-prefixes</code> includes the relevant packages, and <code>nplusone.stacktrace.max-stack-frames</code> retains the relevant frames.</li>
+<li>The queries run during the capture window. JUnit 5 captures the test method; the JUnit 4 rule also captures <code>@Before</code> and <code>@After</code>.</li>
+<li>Work on other threads propagates the OpenTelemetry context (and finishes before the test completes). This works out-of-the-box for <a href="https://opentelemetry.io/docs/zero-code/java/agent/supported-libraries/">supported libraries and frameworks</a>.</li>
+</ul>
+<p>If the test Java agent is missing, an annotated test throws an exception (unless <code>nplusone.test.agent.disabled=true</code>).</p>
+<p>If needed, you could also <a href="#debug-test-assertions">debug NPlusOne</a>.</p>
+<a id="debug-test-assertions"></a>
+<h2>How to debug the test assertions?</h2>
+<p>To debug, enable <code>DEBUG</code> logging for <code>com.goosb.nplusone.test</code> in your test application's logging configuration. Look for:</p>
+<ul>
+<li><code>Skipping N+1 capture</code>: explains why capture was skipped, such as disabled assertions or a missing annotation in JUnit 4.</li>
+<li><code>Started N+1 capture</code>: shows the trace ID, thresholds, and filter classes.</li>
+<li><code>Completed N+1 capture</code>: shows how many JDBC spans were captured and how many remain after each filter.</li>
+<li><code>Skipping N+1 assertion</code>: explains why the check was skipped, such as an existing test failure.</li>
+<li><code>N+1 evaluation</code>: shows query group and pattern counts, missing attributes, and the <code>PASS</code> or <code>FAIL</code> result.</li>
+</ul>
+<p>For agent diagnostics, also set <code>otel.javaagent.debug=true</code> in the test JVM. Agent logging is separate from application logging. Look for:</p>
+<ul>
+<li><code>Installing N+1 test agent extension</code>: confirms that the extension loaded. If missing, check the test JVM's <code>-javaagent</code> argument and ensure <code>otel.javaagent.enabled</code> is not <code>false</code>.</li>
+<li><code>Captured JDBC span for N+1 test</code>: confirms that a query was captured and shows whether its SQL and stack trace attributes are present.</li>
+<li><code>Ignoring JDBC span outside an active N+1 test capture</code>: indicates that the query's trace has no active test capture. Check the capture window and OpenTelemetry context propagation.</li>
+</ul>
+<a id="n-plus-one-def"></a>
+<h2>What is a N+1 query pattern, and how does NPlusOne identify it?</h2>
+<p>A N+1 query pattern occurs if an application uses a SQL query to load a collection of items, followed by one or more additional queries <em>per item</em> to (lazy) load additional values. With a large number of items this implies a large number of queries, which can cause significant time-performance problems due to the overhead associated with each query, in particular the latency between the application server and the database server.</p>
+<p>N+1 query problems are commonly caused by seemingly harmless code that relies on an ORM and involves some form of a loop. For example, see the code below: if the <code>owner</code> field is not part of the field values that are fetched by default when loading a <code>Pet</code>, then each Pet's owner is loaded lazily. In other words, the application sends a single <code>SELECT * FROM Pet</code> query, followed by a <code>SELECT * FROM Owner WHERE id = ?</code> query <em>for each Pet</em>. The strength of an ORM, abstracting away the SQL layer, is in cases like this also its weakness.</p>
+<pre><code class="language-">public Set&lt;String&gt; getOwnerNames() {
+    return petRepository.findAll()
+            .stream()
+            .map(pet -&gt; pet.getOwner().getName())
+            .collect(Collectors.toSet());
+}</code></pre>
+<p>NPlusOne identifies a N+1 query pattern by looking for repeated queries. Specifically, if a certain method triggers the same SQL query multiple times, then NPlusOne considers it a (potential) N+1 query pattern.</p>
+<p>A repeated query is not necessarily a N+1 query problem, or possibly not even a problem at all. NPlusOne cannot reliably use heuristics to distinguish harmless/intentional repeated queries from problematic ones though. Hence, it instead reports all repeated queries, and leaves it to the user to define filters based on the SQL query or strack trace.</p>
+<a id="query-duration"></a>
+<h2>How is the query duration defined?</h2>
+<p>NPlusOne shows the time each SQL query takes, and expresses the sum of all query durations as a percentage of the HTTP request duration. Measuring a query's duration is not straightforward though, since there is no universal definition of what should be in- or excluded in a query's execution time. There are many actors and steps involved and definitions differ in which they include: the ORM, the connection pool, the driver, the network, the database. A definition will depend on the layer to focus on and the question that it should answer. For example, if the database should be investigated as a potential bottleneck, then the 'query duration' should only include the steps the database performs. For NPlusOne, the goal is to give the user an idea of the costs of N+1 query issues, and the potential time performance gain of fixing them. Thus it needs a matching definition of 'query duration'.</p>
+<p>N+1 queries hurt time performance because they make an application repeatedly pay some of the overhead costs of a query. For example, sending N requests may involve waiting for database locks or worker threads each time. Focusing exclusively on the database execution time would under-count the real costs of N+1 query issues though: sending N requests also implies N round trips to the database, which means paying network/latency costs N times. Similarly, the driver has to encode and decode N queries. N+1 queries also mean that the ORM has to populate entities and update its persistence context N times. The impact on time-performance is typically smaller here though, and the additional ORM overhead is harder to distinguish from steps which the ORM also had to perform in the absence of N+1 query problems.</p>
+<p>Roughly speaking, NPlusOne defines a query's duration as: database time + network time + (most of the) driver time. This makes the costs of N+1 queries clearly visible, since especially N times the network time will add up quickly and cause time performance issues. NPlusOne relies applying this definition on OpenTelemetry's Java agent, which under the hood instruments JDBC's <code>(Prepared)Statement#execute*</code> methods, such as <code>PreparedStatement#executeQuery</code>. In other words, NPlusOne receives JDBC spans whose start and end time match the execution start and end timestamps of these <code>execute*</code> methods. An <code>execute*</code> method typically starts before the driver starts encoding, thus includes a good part of the driver's work, in addition to the network time and the database time, as well as the time the driver needs to parse the result received off the wire. A driver's configuration impacts the exact steps in- or excluded in the <code>execute*</code> method. This impact is most noticeable in queries with a large result set. Thus, in the case of N+1 queries, it typically won't impact the measured duration of the 'N' queries much (though they may still return an entity or collection), but it is relevant for the '1' query. This is something to keep in mind, and is therefore explained in more detail below.</p>
+<h3>Driver mode impact on measured query time</h3>
+<p>A driver's mode determines how it fetches a query's results from the database: all rows at once (buffered mode), in repeated requests for batches (cursor/fetch-batch) or streamed (continuous streaming). A driver's mode can have a big impact on an application's time (and memory) performance, but also impacts which steps are captured by the <code>(Prepared)Statement#execute*</code> methods. To illustrate, the images below show a simplified representation of all the steps and actors involved in a query.</p>
+<figure class="diagram"><div class="diagram-controls"><h4>Buffered mode</h4><button type="button" aria-pressed="false" hidden>Show steps captured by <code>#execute*</code></button></div><div class="diagram-frame" style="aspect-ratio:817/258"><a href="imgs/query_steps_a.png"><img src="imgs/query_steps_a.png" alt="Image a: Buffered mode, all query steps" style="width:100%;left:0%;top:0%"></a><a href="imgs/query_steps_b.png"><img src="imgs/query_steps_b.png" alt="Image b: Buffered mode, steps captured by execute" style="width:100%;left:0;top:0"></a></div><figcaption>Images a / b: Buffered mode. Open a diagram to view it at full size.</figcaption></figure><figure class="diagram"><div class="diagram-controls"><h4>Cursor / fetch-batch mode</h4><button type="button" aria-pressed="false" hidden>Show steps captured by <code>#execute*</code></button></div><div class="diagram-frame" style="aspect-ratio:680/201"><a href="imgs/query_steps_c.png"><img src="imgs/query_steps_c.png" alt="Image c: Cursor / fetch-batch mode, all query steps" style="width:92.20588235294119%;left:0.4411764705882353%;top:1.4925373134328357%"></a><a href="imgs/query_steps_d.png"><img src="imgs/query_steps_d.png" alt="Image d: Cursor / fetch-batch mode, steps captured by execute" style="width:100%;left:0;top:0"></a></div><figcaption>Images c / d: Cursor / fetch-batch mode. Open a diagram to view it at full size.</figcaption></figure><p>Image a relates to the buffered mode, which is relatively straightforward: the ORM builds a SQL query, it fetches a TCP connection from a connection pool and the driver binds the parameters and encodes the SQL query into bytes. Next, it sends the encoded query over the network to the database, which then parses it, creates an execution plan, acquires a worker thread, waits for any locks and executes the query. The full results, so all of the rows, are then sent back over the network, so that the driver can decode them again into simple Java objects and let the ORM read them to populate the impacted entities. As shown in image b, with buffered mode the <code>(Prepared)Statement#execute*</code> method captures all of the network and database time and most of the driver's time. Binding the query's parameters and decoding the rows' values typically happen before the <code>execute*</code> method starts, respectively after it ends, so some of the driver's time is not captured.</p>
+<p>Image c shows how the steps differ if the cursor mode is used instead of the buffered mode. The first set of steps (the top half in images a-b) is the same. The difference lies in how the driver and the database interact in fetching the query's results, so image c only shows this part of the query (the bottom half in images a-b). Unlike in the buffered mode, the database does <em>not</em> produce all rows at once. Instead, it returns only a batch over the network. It keeps a cursor in memory to know where its batch ended. The driver and ORM then process this first batch, after which the driver requests the second batch. The database continues at its stored cursor and the process repeats itself from here. Especially if the <code>fetchSize</code> (the size of one batch) is small and the number of rows is large, this can imply that the database server and application are much more 'chatty' than with the buffered mode.</p>
+<p>As shown in image d, with the cursor mode <code>(Prepared)Statement#execute*</code> no longer captures all of the time needed to transfer all of the results/rows. Only the first batch is captured, while every next batch is instead part of the <code>ResultSet#next</code> call (the first call of each batch triggers a new round trip to the database). Finally, a driver could use continuous streaming, in which case the database server pushes the results onto the wire continuously. The <code>execute*</code> methods then finish at the arrival of the first rows, and every <code>ResultSet#next</code> call reads from the socket as needed, rather than sending a new request to the database server. Though this is a different driver mode than the cursor mode, it is equivalent in the sense that the <code>execute*</code> methods no longer capture the transfer of the results (except for the first rows).</p>
+<p>The main takeaway here is that with a driver that doesn't use the buffered mode, NPlusOne's 'query duration' might under-count the actual time performance costs of N+1 query issues; for large results, the reported duration is a lower bound. However, this applies to queries with a large set of rows, since if all rows fit in the first batch, there is no effective difference between the modes. Thus, it mostly impacts the '1' query, and to a lesser extent the 'N' queries in an N+1 query problem. The actual impact on the measured duration might be small, but it will differ case-by-case. If the reported query time is unexpectedly small compared to the request time, then this might be explained by a driver's fetch settings combined with NPlusOne's definition of 'query duration'.</p>
+<footer><a href="https://github.com/bl-g/NPlusOne/blob/main/docs/index.html">Suggest an edit on GitHub</a> · <a href="#">Back to top ↑</a></footer></main></div></body></html>
