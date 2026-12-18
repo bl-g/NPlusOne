@@ -4,7 +4,7 @@ import {sourceQueryKey} from "./call-tree-model.js?v=802095711308485595226474978
 import {createQuerySortingControl} from "./query-sorting.js?v=331865085574760660467463706444257593837";
 import {createOperationActions} from "./operation-actions.js?v=2026630561593422880079378453098791590";
 import {installProductTour} from "./product-tour.js?v=7154431140683941191";
-import {createDashboardTour} from "./tour-demo.js?v=2677142467159368221";
+import {createDashboardTour, createTourRequests} from "./tour-demo.js?v=2677142467159368221";
 import {createBarChart} from "./bar-chart.js?v=3217954903162854494";
 import {installToolbarIcons, setButtonIcon} from "./toolbar-icons.js?v=17145807429823737765";
 import {
@@ -290,7 +290,20 @@ async function fetchUsefulPage(cursor, generation) {
     }
 }
 
+const staticSearchRows = window.nplusoneStaticDemo ? createTourRequests() : null;
+
 async function fetchPage(cursor) {
+    if (staticSearchRows) {
+        const start = searchDates.start ? new Date(searchDates.start).getTime() : -Infinity;
+        const end = searchDates.end ? new Date(searchDates.end).getTime() : Infinity;
+        const filtered = staticSearchRows.filter(row => {
+            const timestamp = new Date(row.start).getTime();
+            return timestamp >= start && timestamp <= end;
+        });
+        const offset = Number(cursor ?? 0);
+        const rows = filtered.slice(offset, offset + PAGE_SIZE);
+        return {rowUpserts: {rows}, nextCursor: offset + PAGE_SIZE < filtered.length ? String(offset + PAGE_SIZE) : null};
+    }
     const parameters = new URLSearchParams({pageSize: String(PAGE_SIZE)});
     addInstantParameter(parameters, "startDate", searchDates.start);
     addInstantParameter(parameters, "endDate", searchDates.end);
