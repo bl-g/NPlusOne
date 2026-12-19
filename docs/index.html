@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Set up NPlusOne, detect N+1 queries in Java applications, and troubleshoot runtime monitoring and test assertions."><title>NPlusOne · FAQ</title><link rel="icon" href="imgs/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="faq.css?v=b8516f978ec73905"><script src="faq.js?v=6066109afb607866" defer></script></head><body><a class="skip" href="#content">Skip to answers</a><header><a class="brand" href="#"><img src="imgs/logo.svg" alt="NPlusOne" width="110"></a><span>Documentation / FAQ</span><a class="tour-link" href="tour/">Try the interactive tour</a><a href="https://github.com/bl-g/NPlusOne">GitHub ↗</a></header><div class="layout"><aside><nav aria-label="FAQ questions"><a id="run-time-faq"></a>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Set up NPlusOne, detect N+1 queries in Java applications, and troubleshoot runtime monitoring and test assertions."><title>NPlusOne · FAQ</title><link rel="icon" href="imgs/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="faq.css?v=c6e61294c59e265e"><script src="faq.js?v=75c75008af4d5fef" defer></script></head><body><a class="skip" href="#content">Skip to answers</a><header><a class="brand" href="#"><img src="imgs/logo.svg" alt="NPlusOne" width="110"></a><span>Documentation / FAQ</span><a class="tour-link" href="https://bl-g.github.io/NPlusOneFrontendAI/tour/">Try the interactive tour</a><a href="https://github.com/bl-g/NPlusOne">GitHub ↗</a></header><div class="layout"><aside><nav aria-label="FAQ questions"><a id="run-time-faq"></a>
 <p><strong>Runtime monitor</strong></p>
 <ul>
 <li><a href="#quick-start-run-time-tool">How do I get started with the runtime monitor?</a></li>
@@ -40,7 +40,7 @@
 <h2>How do I get started with the runtime monitor?</h2>
 <ol>
 <li>Download the OpenTelemetry Java agent and the NPlusOne extension.</li>
-<li>Start the NPlusOne backend and frontend with Docker Compose, or as separate Java processes.</li>
+<li>Start the NPlusOne backend with Docker Compose or Java, and install the frontend separately.</li>
 <li>Start the application you want to monitor.</li>
 </ol>
 <p>Note: <em>no</em> changes to your application's source code are required.</p>
@@ -52,7 +52,7 @@
 <h3>2. Start the NPlusOne backend and frontend</h3>
 <p>Download <a href="https://raw.githubusercontent.com/bl-g/NPlusOne/main/compose.yaml">compose.yaml</a>. With Docker and Docker Compose installed, run this command in the directory containing the file:</p>
 <pre><code class="language-shell">docker compose up -d</code></pre>
-<p>Open <a href="http://localhost:8082">http://localhost:8082</a>. The backend API uses port <code>8081</code>, and the OTLP/gRPC receiver uses port <code>4317</code>.
+<p>Install and start the separately maintained frontend to view findings. The backend API uses port <code>8081</code>, and the OTLP/gRPC receiver uses port <code>4317</code>.
 All ports are bound to localhost. Findings persist in a Docker named volume. No local Java installation is needed for these containers;
 the application you monitor still needs Java and the agents from step 1.</p>
 <h4>Alternative: separate Java processes</h4>
@@ -60,12 +60,12 @@ the application you monitor still needs Java and the agents from step 1.</p>
 <p>Backend (or <code>./gradlew</code> on Linux/macOS):</p>
 <pre><code class="language-shell">.\gradlew.bat :nplusone-runtime-backend:bootRun</code></pre>
 <p>Frontend:</p>
-<pre><code class="language-shell">.\gradlew.bat :nplusone-runtime-frontend:bootRun</code></pre>
-<p>Alternatively, download the backend and frontend JARs from <a href="https://github.com/bl-g/NPlusOne/releases">this project's releases page</a>
+<p>The frontend is maintained separately; run it using its own installation instructions.</p>
+<p>Alternatively, download the backend JAR from <a href="https://github.com/bl-g/NPlusOne/releases">this project's releases page</a>
 and run each in a separate terminal:</p>
 <pre><code class="language-shell">java -jar nplusone-runtime-backend-0.1.0-beta.4.jar</code></pre>
 <p>Then start the frontend:</p>
-<pre><code class="language-shell">java -jar nplusone-runtime-frontend-0.1.0-beta.4.jar</code></pre>
+<p>Install and start the frontend separately.</p>
 <h3>3. Start the application you want to monitor</h3>
 <p>Start your application with the OpenTelemetry Java agent and the NPlusOne extension. This example uses Bash line continuations;
 in PowerShell, put the command on one line or replace each trailing <code>\</code> with a backtick.</p>
@@ -89,10 +89,10 @@ NPLUSONE_FRONTEND_PORT=9082
 NPLUSONE_BACKEND_PORT=9081
 NPLUSONE_OTLP_PORT=5317</code></pre>
 <p>Run <code>docker compose up -d</code> again, open <code>http://localhost:9082</code>, and change the monitored application's OTLP endpoint to
-<code>http://localhost:5317</code>. Compose updates the browser's backend URL and the backend's allowed frontend origin to match.
+<code>http://localhost:5317</code>. Configure the separate frontend to use the backend URL. Compose sets the backend's allowed frontend origin using NPLUSONE_FRONTEND_PORT.
 Container ports stay unchanged. Without overrides, the ports are <code>8082</code>, <code>8081</code>, and <code>4317</code>, respectively.</p>
 <p>Configure the backend and frontend with Spring properties, and configure the OpenTelemetry Java agent and the NPlusOne extension with
-JVM system properties. For containers, set backend/frontend properties through their <code>environment</code> entries in <code>compose.yaml</code>;
+JVM system properties. For containers, set backend properties through their <code>environment</code> entries in <code>compose.yaml</code>;
 the database path defaults to <code>/data/nplusone.db</code> in the backend image, on the persistent volume.
 For separate Java processes, the defaults below apply:</p>
 <ul>
