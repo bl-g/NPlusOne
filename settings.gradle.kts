@@ -4,7 +4,6 @@ include(
     "nplusone-common",
     "nplusone-javaagent-extension-common",
     "nplusone-runtime-backend",
-    "nplusone-runtime-frontend",
     "nplusone-javaagent-extension",
     "nplusone-test-bootstrap",
     "nplusone-test-javaagent-extension",

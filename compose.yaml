@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ghcr.io/${NPLUSONE_IMAGE_OWNER:-bl-g}/nplusone-backend:${NPLUSONE_VERSION:-latest}
+    image: ghcr.io/${NPLUSONE_IMAGE_OWNER:-bl-g}/nplusone-backend:${NPLUSONE_BACKEND_VERSION:-${NPLUSONE_VERSION:-latest}}
     environment:
       NPLUSONE_FRONTEND_ORIGIN: "http://localhost:${NPLUSONE_FRONTEND_PORT:-8082}"
     ports:
@@ -11,7 +11,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/${NPLUSONE_IMAGE_OWNER:-bl-g}/nplusone-frontend:${NPLUSONE_VERSION:-latest}
+    image: ghcr.io/${NPLUSONE_IMAGE_OWNER:-bl-g}/nplusone-frontend:${NPLUSONE_FRONTEND_VERSION:-${NPLUSONE_VERSION:-latest}}
     environment:
       NPLUSONE_BACKEND_URL: "http://localhost:${NPLUSONE_BACKEND_PORT:-8081}/api/rows"
     ports:

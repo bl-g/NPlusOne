@@ -24,6 +24,3 @@ target/
 
 # N + 1
 nplusone*.db*
-
-# Generated from the shared dashboard sources by tools/build-pages.mjs
-docs/tour
