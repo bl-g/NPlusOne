@@ -6,7 +6,6 @@ on:
     paths:
       - 'docs/**'
       - 'tools/build-pages.mjs'
-      - 'nplusone-runtime-frontend/src/main/resources/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

@@ -34,16 +34,14 @@ The web UI shows supports several views and features:
 - A tree view to dig into a stack trace and see which methods trigger which SQL queries and N+1 issues.
 - A bar chart for a high-level overview of all HTTP requests and how many SQL queries and N+1 issues they cause.
 - A range of filter, search and sort functionalities to quickly find the HTTP request and SQL queries of interest.
-- A live monitor mode as well as a search mode.
-The search mode can be used to analyze data gathered at previous live sessions.
+- A live monitor mode as well as a search mode. The search mode can be used to analyze data gathered at previous live sessions.
+- An option to link the stack traces shown in the UI to IntelliJ IDEA.
 
-*Click a screenshot to view it at full size.*
+The matching frontend code is in [a separate repository](https://github.com/bl-g/NPlusOneFrontendAI).
 
-| Table view | Tree view |
-| :---: | :---: |
-| [![Table view](docs/imgs/table_view.png)](docs/imgs/table_view.png) | [![Tree view](docs/imgs/tree_view.png)](docs/imgs/tree_view.png) |
-| **Bar chart** | **Search and filters** |
-| [![Bar chart](docs/imgs/bar_chart.png)](docs/imgs/bar_chart.png) | [![Search and filters](docs/imgs/search_and_filter.png)](docs/imgs/search_and_filter.png) |
+A demo of the runtime monitor is available at [the GitHub Pages site](https://bl-g.github.io/NPlusOneFrontendAI/tour/).
+
+![Runtime monitor](docs/imgs/runtime_monitor.png)
 
 <a id="test-assertions-details"></a>
 # Test assertions
@@ -147,7 +145,7 @@ Download the [compose.yaml](compose.yaml) and run the below command in the direc
 ```shell
 docker compose up -d
 ```
-By default, it starts the frontend on port `8082`, the backend on port `8081` and the OTLP/gRPC receiver on port `4317`, but this can be configured.
+By default, Compose starts the backend on port `8081` and the OTLP/gRPC receiver on port `4317`. Install and run the frontend separately; its source is no longer included in this repository.
 
 Next, download the [Open Telemetry Java agent](https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases) and the [NPlusOne extension](https://github.com/bl-g/NPlusOne/releases).
 
