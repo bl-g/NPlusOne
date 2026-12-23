@@ -6,7 +6,7 @@ Publish the common library locally before running it:
 
 ```shell
 ./gradlew :nplusone-common:publishToMavenLocal
-./gradlew -p faq-and-example-projects/nplusone-example-gradle bootRun
+./gradlew -p example-and-test-projects/nplusone-example-gradle bootRun
 ```
 
 The explicit common-library dependency supplies the demo service's error messages; normal client applications do not need it.

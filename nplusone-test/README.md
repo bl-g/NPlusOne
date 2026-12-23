@@ -2,4 +2,4 @@
 This project holds the `@AssertNoNPlusOneQueryPatterns` annotation, shared configuration, and detection logic.
 Clients use `nplusone-test-junit4` or `nplusone-test-junit-jupiter`, which brings this module in transitively.
 
-See the [FAQ](../faq-and-example-projects) for usage guidance and tips.
+See the [FAQ](../example-and-test-projects) for usage guidance and tips.
