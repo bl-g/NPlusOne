@@ -224,10 +224,17 @@ docker compose logs --tail=100 backend frontend</code></pre>
 propagate the OpenTelemetry context (and finish before the test completes). This works out-of-the-box for most well-known
 <a href="https://opentelemetry.io/docs/zero-code/java/agent/supported-libraries/">Java/Kotlin libraries and frameworks</a>.</p>
 <h3>1. Configure the build plugin</h3>
-<p>Gradle Kotlin DSL: apply the Java and NPlusOne plugins in <code>build.gradle.kts</code>. The N+1 plugin attaches the test Java agent to test tasks. Add <code>testImplementation(&quot;com.goosb.nplusone:nplusone-test-junit-jupiter:0.1.0&quot;)</code> for Jupiter or use <code>nplusone-test-junit4</code> for JUnit 4. Configure package prefixes to include your application and test code when needed.</p>
+<p>To resolve the Gradle plugin marker from Maven Central, add this to <code>settings.gradle.kts</code>:</p>
+<pre><code class="language-kotlin">pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}</code></pre>
+<p>Gradle Kotlin DSL: apply the Java and NPlusOne plugins in <code>build.gradle.kts</code>. The N+1 plugin attaches the test Java agent to test tasks. Add <code>testImplementation(&quot;io.github.bl-g.nplusone:nplusone-test-junit-jupiter:0.1.0&quot;)</code> for Jupiter or use <code>nplusone-test-junit4</code> for JUnit 4. Configure package prefixes to include your application and test code when needed.</p>
 <pre><code class="language-kotlin">plugins {
     java
-    id(&quot;com.goosb.nplusone&quot;) version &quot;0.1.0&quot;
+    id(&quot;io.github.bl-g.nplusone&quot;) version &quot;0.1.0&quot;
 }
 
 nplusone {
@@ -239,7 +246,7 @@ and disables telemetry exports. Keep test JVM forking enabled (<code>forkCount=0
 <code>integration-test</code> goals are configured automatically, preserving existing JVM arguments and execution-specific overrides.
 No Maven extension declaration or <code>nplusone.agentArgLine</code> placeholder is required. Existing explicit placeholders remain supported.</p>
 <pre><code class="language-xml">&lt;plugin&gt;
-    &lt;groupId&gt;com.goosb.nplusone&lt;/groupId&gt;
+    &lt;groupId&gt;io.github.bl-g.nplusone&lt;/groupId&gt;
     &lt;artifactId&gt;nplusone-plugin-maven&lt;/artifactId&gt;
     &lt;version&gt;0.1.0&lt;/version&gt;
     &lt;configuration&gt;
@@ -253,7 +260,7 @@ No Maven extension declaration or <code>nplusone.agentArgLine</code> placeholder
 &lt;/plugin&gt;</code></pre>
 <p>Also add <code>nplusone-test-junit-jupiter</code> (or <code>nplusone-test-junit4</code>) inside <code>&lt;dependencies&gt;</code>; the Maven plugin checks that its version matches the detector version:</p>
 <pre><code class="language-xml">&lt;dependency&gt;
-    &lt;groupId&gt;com.goosb.nplusone&lt;/groupId&gt;
+    &lt;groupId&gt;io.github.bl-g.nplusone&lt;/groupId&gt;
     &lt;artifactId&gt;nplusone-test-junit-jupiter&lt;/artifactId&gt;
     &lt;version&gt;0.1.0&lt;/version&gt;
     &lt;scope&gt;test&lt;/scope&gt;

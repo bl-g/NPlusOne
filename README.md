@@ -51,18 +51,29 @@ A demo of the runtime monitor is available at [the GitHub Pages site](https://bl
 Get started with the test assertions by adding the NPlusOne plugin and test dependency to your build file or POM.
 
 ### Gradle
+Resolve the plugin from Maven Central by adding this to `settings.gradle.kts`:
+
+```kotlin
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+```
+
 Add the plugin:
 ```kotlin
 plugins {
-    id("com.goosb.nplusone") version "0.1.0"
+    id("io.github.bl-g.nplusone") version "0.1.0"
 }
 ```
 
 Additionally, add either `nplusone-test-junit4` or `junit-jupiter` (JUnit 5 and 6) as `testImplementation` dependency. 
 Example:
 ```kotlin
-plugins {
-    testImplementation("com.goosb.nplusone:nplusone-test-junit-jupiter:0.1.0")
+dependencies {
+    testImplementation("io.github.bl-g.nplusone:nplusone-test-junit-jupiter:0.1.0")
 }
 ```
 
@@ -70,7 +81,7 @@ plugins {
 Add the plugin:
 ```xml
 <plugin>
-    <groupId>com.goosb.nplusone</groupId>
+    <groupId>io.github.bl-g.nplusone</groupId>
     <artifactId>nplusone-plugin-maven</artifactId>
     <version>0.1.0</version>
     <executions>
@@ -87,7 +98,7 @@ Additionally, add either `nplusone-test-junit4` or `junit-jupiter` (JUnit 5 and 
 Example:
 ```xml
 <dependency>
-    <groupId>com.goosb.nplusone</groupId>
+    <groupId>io.github.bl-g.nplusone</groupId>
     <artifactId>nplusone-test-junit-jupiter</artifactId>
     <version>0.1.0</version>
     <scope>test</scope>

@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.goosb.nplusone</groupId>
+    <groupId>io.github.bl-g.nplusone</groupId>
     <artifactId>nplusone-example-maven</artifactId>
     <version>0.1.0</version>
 
@@ -28,7 +28,7 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.goosb.nplusone</groupId>
+            <groupId>io.github.bl-g.nplusone</groupId>
             <artifactId>nplusone-test-junit-jupiter</artifactId>
             <version>${nplusone.version}</version>
             <scope>test</scope>
@@ -58,7 +58,7 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>com.goosb.nplusone</groupId>
+                <groupId>io.github.bl-g.nplusone</groupId>
                 <artifactId>nplusone-plugin-maven</artifactId>
                 <version>${nplusone.version}</version>
                 <configuration>

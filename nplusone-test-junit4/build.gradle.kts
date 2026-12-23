@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-    `maven-publish`
+    id("nplusone.maven-publish-conventions")
 }
 
 publishing {

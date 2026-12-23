@@ -1,7 +1,7 @@
 package com.goosb.nplusone.common.plugin;
 
 public enum BuildId {
-    GROUP("com.goosb.nplusone"),
+    GROUP("io.github.bl-g.nplusone"),
     TEST_ARTIFACT("nplusone-test"),
     TEST_JUNIT4_ARTIFACT("nplusone-test-junit4"),
     TEST_JUNIT_JUPITER_ARTIFACT("nplusone-test-junit-jupiter"),

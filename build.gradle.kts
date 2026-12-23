@@ -5,7 +5,7 @@ plugins {
 }
 
 allprojects {
-    group = "com.goosb.nplusone"
+    group = "io.github.bl-g.nplusone"
     version = "0.1.0"
 
     repositories {

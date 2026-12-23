@@ -9,4 +9,5 @@ repositories {
 
 dependencies {
     implementation(libs.shadow.gradle.plugin)
+    implementation(libs.central.publishing.gradle.plugin)
 }

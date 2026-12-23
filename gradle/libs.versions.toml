@@ -14,6 +14,7 @@ junit-platform = "1.13.4"
 junit4 = "4.13.2"
 shadow = "9.6.1"
 nplusone = "0.1.0"
+central-publishing = "0.37.0"
 
 [libraries]
 opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
@@ -55,10 +56,11 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 junit4 = { module = "junit:junit", version.ref = "junit4" }
 
 shadow-gradle-plugin = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow" }
+central-publishing-gradle-plugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "central-publishing" }
 # Published NPlusOne artifacts consumed by the standalone Gradle example.
-nplusone-test-junit-jupiter = { module = "com.goosb.nplusone:nplusone-test-junit-jupiter", version.ref = "nplusone" }
+nplusone-test-junit-jupiter = { module = "io.github.bl-g.nplusone:nplusone-test-junit-jupiter", version.ref = "nplusone" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
 spring-boot-example = { id = "org.springframework.boot", version.ref = "spring-boot-example" }
-nplusone = { id = "com.goosb.nplusone", version.ref = "nplusone" }
+nplusone = { id = "io.github.bl-g.nplusone", version.ref = "nplusone" }
