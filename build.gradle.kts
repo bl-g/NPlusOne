@@ -6,7 +6,7 @@ plugins {
 
 allprojects {
     group = "com.goosb.nplusone"
-    version = "0.1.0-beta.4"
+    version = "0.1.0"
 
     repositories {
         mavenCentral()
@@ -29,12 +29,4 @@ subprojects {
         }
 
     }
-}
-
-tasks.named("build") {
-    dependsOn(subprojects.map { "${it.path}:build" })
-}
-
-tasks.named("clean") {
-    dependsOn(subprojects.map { "${it.path}:clean" })
 }

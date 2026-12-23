@@ -12,8 +12,7 @@ include(
     "nplusone-test-junit4",
     "nplusone-test-junit-jupiter",
     "nplusone-plugin-gradle",
-    "nplusone-plugin-maven",
     "petclinic-nplusone-example",
 )
 
-project(":petclinic-nplusone-example").projectDir = file("faq-and-example-projects/petclinic-nplusone-example")
+project(":petclinic-nplusone-example").projectDir = file("example-and-test-projects/petclinic-nplusone-example")
