@@ -48,7 +48,7 @@
 <p>Download the OpenTelemetry Java agent from <a href="https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases">its GitHub releases page</a>.</p>
 <p>Download the <code>opentelemetry-javaagent.jar</code> from the latest release.</p>
 <p>The NPlusOne extension for this Java agent can be downloaded from <a href="https://github.com/bl-g/NPlusOne/releases">this project's releases page</a>.</p>
-<p>Download the <code>nplusone-javaagent-extension-0.1.0-beta.4.jar</code>.</p>
+<p>Download the <code>nplusone-javaagent-extension-0.1.0.jar</code>.</p>
 <h3>2. Start the NPlusOne backend and frontend</h3>
 <p>Download <a href="https://raw.githubusercontent.com/bl-g/NPlusOne/main/compose.yaml">compose.yaml</a>. With Docker and Docker Compose installed, run this command in the directory containing the file:</p>
 <pre><code class="language-shell">docker compose up -d</code></pre>
@@ -63,7 +63,7 @@ the application you monitor still needs Java and the agents from step 1.</p>
 <p>The frontend is maintained separately; run it using its own installation instructions.</p>
 <p>Alternatively, download the backend JAR from <a href="https://github.com/bl-g/NPlusOne/releases">this project's releases page</a>
 and run each in a separate terminal:</p>
-<pre><code class="language-shell">java -jar nplusone-runtime-backend-0.1.0-beta.4.jar</code></pre>
+<pre><code class="language-shell">java -jar nplusone-runtime-backend-0.1.0.jar</code></pre>
 <p>Then start the frontend:</p>
 <p>Install and start the frontend separately.</p>
 <h3>3. Start the application you want to monitor</h3>
@@ -71,7 +71,7 @@ and run each in a separate terminal:</p>
 in PowerShell, put the command on one line or replace each trailing <code>\</code> with a backtick.</p>
 <pre><code class="language-shell">java \
   -javaagent:/path/to/opentelemetry-javaagent.jar \
-  -Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0-beta.4.jar \
+  -Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0.jar \
   -Dotel.service.name=my-app \
   -Dotel.exporter.otlp.endpoint=http://localhost:4317 \
   -Dotel.exporter.otlp.protocol=grpc \
@@ -182,7 +182,7 @@ their local copy, then open the frontend and switch from the live view to the se
 <p>Check that:</p>
 <ul>
 <li>The backend and frontend are running, and the frontend's <code>nplusone.backend-url</code> points to the backend.</li>
-<li>The monitored application starts with both <code>-javaagent:/path/to/opentelemetry-javaagent.jar</code> and <code>-Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0-beta.4.jar</code>.</li>
+<li>The monitored application starts with both <code>-javaagent:/path/to/opentelemetry-javaagent.jar</code> and <code>-Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0.jar</code>.</li>
 <li><code>otel.javaagent.enabled</code> is not <code>false</code>, and trace exporting is enabled.</li>
 <li><code>otel.exporter.otlp.endpoint</code> points to the backend's OTLP port (default: <code>4317</code>), and <code>otel.exporter.otlp.protocol</code> is <code>grpc</code>.</li>
 <li>You have sent requests that execute JDBC queries. Queries from before the agent started are not captured.</li>
@@ -212,7 +212,7 @@ docker compose logs --tail=100 backend frontend</code></pre>
 <a id="existing-opentelemetry"></a>
 <h2>Can I use the detector when my application already uses OpenTelemetry?</h2>
 <p>Yes. If your application already uses the OpenTelemetry Java agent, add the NPlusOne extension to that agent rather than attaching a second agent:</p>
-<pre><code class="language-shell">-Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0-beta.4.jar</code></pre>
+<pre><code class="language-shell">-Dotel.javaagent.extensions=/path/to/nplusone-javaagent-extension-0.1.0.jar</code></pre>
 <a id="quick-start-test-asserts"></a>
 <h2>How do I get started with the test assertions?</h2>
 <p>The test integration requires Java 17 or newer and supports JUnit 4 and JUnit 5. The extension created for JUnit 5 also works on JUnit 6.</p>
@@ -224,10 +224,10 @@ docker compose logs --tail=100 backend frontend</code></pre>
 propagate the OpenTelemetry context (and finish before the test completes). This works out-of-the-box for most well-known
 <a href="https://opentelemetry.io/docs/zero-code/java/agent/supported-libraries/">Java/Kotlin libraries and frameworks</a>.</p>
 <h3>1. Configure the build plugin</h3>
-<p>Gradle Kotlin DSL: apply the Java and NPlusOne plugins in <code>build.gradle.kts</code>. The N+1 plugin attaches the test Java agent to test tasks. Add <code>testImplementation(&quot;com.goosb.nplusone:nplusone-test-junit-jupiter:0.1.0-beta.4&quot;)</code> for Jupiter or use <code>nplusone-test-junit4</code> for JUnit 4. Configure package prefixes to include your application and test code when needed.</p>
+<p>Gradle Kotlin DSL: apply the Java and NPlusOne plugins in <code>build.gradle.kts</code>. The N+1 plugin attaches the test Java agent to test tasks. Add <code>testImplementation(&quot;com.goosb.nplusone:nplusone-test-junit-jupiter:0.1.0&quot;)</code> for Jupiter or use <code>nplusone-test-junit4</code> for JUnit 4. Configure package prefixes to include your application and test code when needed.</p>
 <pre><code class="language-kotlin">plugins {
     java
-    id(&quot;com.goosb.nplusone&quot;) version &quot;0.1.0-beta.4&quot;
+    id(&quot;com.goosb.nplusone&quot;) version &quot;0.1.0&quot;
 }
 
 nplusone {
@@ -241,7 +241,7 @@ No Maven extension declaration or <code>nplusone.agentArgLine</code> placeholder
 <pre><code class="language-xml">&lt;plugin&gt;
     &lt;groupId&gt;com.goosb.nplusone&lt;/groupId&gt;
     &lt;artifactId&gt;nplusone-plugin-maven&lt;/artifactId&gt;
-    &lt;version&gt;0.1.0-beta.4&lt;/version&gt;
+    &lt;version&gt;0.1.0&lt;/version&gt;
     &lt;configuration&gt;
         &lt;applicationPackagePrefixes&gt;test.com.foo,com.foo&lt;/applicationPackagePrefixes&gt;
     &lt;/configuration&gt;
@@ -255,7 +255,7 @@ No Maven extension declaration or <code>nplusone.agentArgLine</code> placeholder
 <pre><code class="language-xml">&lt;dependency&gt;
     &lt;groupId&gt;com.goosb.nplusone&lt;/groupId&gt;
     &lt;artifactId&gt;nplusone-test-junit-jupiter&lt;/artifactId&gt;
-    &lt;version&gt;0.1.0-beta.4&lt;/version&gt;
+    &lt;version&gt;0.1.0&lt;/version&gt;
     &lt;scope&gt;test&lt;/scope&gt;
 &lt;/dependency&gt;</code></pre>
 <p>Run the tests through Gradle or Maven after annotating them.</p>
@@ -293,7 +293,7 @@ opt into normalization. Custom normalizers must have a public no-argument constr
 <ul>
 <li><code>nplusone.test.agent.disabled</code> (default: <code>false</code>): disables N+1 assertions when set to <code>true</code>.</li>
 </ul>
-<p>The Gradle plugin's <code>nplusone</code> extension also supports <code>enabled</code> (default: <code>true</code>), <code>nplusoneVersion</code> (default: <code>0.1.0-beta.4</code>), and <code>applicationPackagePrefixes</code>.
+<p>The Gradle plugin's <code>nplusone</code> extension also supports <code>enabled</code> (default: <code>true</code>), <code>nplusoneVersion</code> (default: <code>0.1.0</code>), and <code>applicationPackagePrefixes</code>.
 The Maven plugin supports the same settings in its <code>&lt;configuration&gt;</code>.
 Maven's <code>nplusoneVersion</code> must match the chosen <code>nplusone-test-junit4</code> or <code>nplusone-test-junit-jupiter</code> dependency version.
 Setting <code>enabled</code> to <code>false</code> disables both instrumentation and assertions.</p>

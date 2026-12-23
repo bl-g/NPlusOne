@@ -6,7 +6,7 @@ plugins {
 
 allprojects {
     group = "com.goosb.nplusone"
-    version = "0.1.0-beta.4"
+    version = "0.1.0"
 
     repositories {
         mavenCentral()

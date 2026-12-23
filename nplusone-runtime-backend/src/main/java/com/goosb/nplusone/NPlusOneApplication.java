@@ -30,7 +30,7 @@ public class NPlusOneApplication {
             NPlusOneTraceService traceService,
             Environment environment) throws IOException {
         int port = environment.getProperty(ConfigProperty.OTLP_PORT.getName(), Integer.class, 4317);
-        // plaintext gRPC since v0.1.0-beta.1 is intended for local deployment
+        // plaintext gRPC since version 0.1.0 is intended for local deployment
         Server server = Grpc.newServerBuilderForPort(port, InsecureServerCredentials.create())
                 .addService(traceService)
                 .build();
