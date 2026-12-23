@@ -12,7 +12,6 @@ include(
     "nplusone-test-junit4",
     "nplusone-test-junit-jupiter",
     "nplusone-plugin-gradle",
-    "nplusone-plugin-maven",
     "petclinic-nplusone-example",
 )
 

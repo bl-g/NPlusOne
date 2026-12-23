@@ -30,11 +30,3 @@ subprojects {
 
     }
 }
-
-tasks.named("build") {
-    dependsOn(subprojects.map { "${it.path}:build" })
-}
-
-tasks.named("clean") {
-    dependsOn(subprojects.map { "${it.path}:clean" })
-}

@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+  release:
+    types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,11 +32,14 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build and install current artifacts locally
-        env:
-          # Maven subprocesses launched by Gradle must use the same fresh repository
-          MAVEN_OPTS: -Dmaven.repo.local=${{ runner.temp }}/nplusone-maven
+      - name: Build and install Gradle modules locally
         run: ./gradlew --no-daemon "-Dmaven.repo.local=$RUNNER_TEMP/nplusone-maven" build publishToMavenLocal
+
+      - name: Build and install Maven plugin locally
+        run: >-
+          ./nplusone-plugin-maven/mvnw --batch-mode --no-transfer-progress
+          "-Dmaven.repo.local=$RUNNER_TEMP/nplusone-maven"
+          -f nplusone-plugin-maven/pom.xml install
 
       - name: Test Gradle example
         run: >-
@@ -72,3 +78,66 @@ jobs:
             !**/*-plain.jar
           if-no-files-found: error
           retention-days: 3
+
+  images:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download tested JARs from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: nplusone-jars
+          path: .
+
+      - name: Set image name
+        id: image
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: echo "name=ghcr.io/${OWNER,,}/nplusone-backend" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image tags and labels
+        id: metadata
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          flavor: latest=false
+          tags: |
+            type=sha
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable=${{ (github.event_name == 'release' && !github.event.release.prerelease) || (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch) }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+      - name: Build and optionally publish
+        uses: docker/build-push-action@v6
+        with:
+          context: ./nplusone-runtime-backend/build/libs
+          file: nplusone-runtime-backend/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          cache-from: type=gha,scope=runtime-backend
+          cache-to: type=gha,mode=max,scope=runtime-backend
