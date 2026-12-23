@@ -16,4 +16,4 @@ include(
     "petclinic-nplusone-example",
 )
 
-project(":petclinic-nplusone-example").projectDir = file("faq-and-example-projects/petclinic-nplusone-example")
+project(":petclinic-nplusone-example").projectDir = file("example-and-test-projects/petclinic-nplusone-example")
