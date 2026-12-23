@@ -37,6 +37,20 @@ nplusone {
     applicationPackagePrefixes.set("com.goosb.nplusone.examples")
 }
 
+val exampleTestSources = sourceSets.test.get().allJava
+val verifyExampleTestSources by tasks.registering {
+    group = "verification"
+    description = "Fails if the example has no test sources."
+    inputs.files(exampleTestSources)
+    doLast {
+        if (exampleTestSources.isEmpty) {
+            throw GradleException("The Gradle example must contain test sources.")
+        }
+    }
+}
+
 tasks.test {
+    dependsOn(verifyExampleTestSources)
     useJUnitPlatform()
+    failOnNoDiscoveredTests.set(true)
 }
