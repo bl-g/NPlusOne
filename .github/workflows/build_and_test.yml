@@ -18,17 +18,47 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 25
+      - name: Set up Java 17 and 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: |
+            17
+            25
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build
-        run: ./gradlew --no-daemon build
+      - name: Build and install current artifacts locally
+        env:
+          # Maven subprocesses launched by Gradle must use the same fresh repository
+          MAVEN_OPTS: -Dmaven.repo.local=${{ runner.temp }}/nplusone-maven
+        run: ./gradlew --no-daemon "-Dmaven.repo.local=$RUNNER_TEMP/nplusone-maven" build publishToMavenLocal
+
+      - name: Test Gradle example
+        run: >-
+          ./gradlew --no-daemon
+          "-Dmaven.repo.local=$RUNNER_TEMP/nplusone-maven"
+          -p example-and-test-projects/nplusone-example-gradle clean test
+
+      - name: Test Maven example
+        run: >-
+          ./nplusone-plugin-maven/mvnw --batch-mode --no-transfer-progress
+          "-Dmaven.repo.local=$RUNNER_TEMP/nplusone-maven"
+          -f example-and-test-projects/nplusone-example-maven/pom.xml
+          clean test
+
+      - name: Upload example test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: example-test-reports
+          path: |
+            example-and-test-projects/nplusone-example-gradle/build/test-results/test/
+            example-and-test-projects/nplusone-example-gradle/build/reports/tests/test/
+            example-and-test-projects/nplusone-example-maven/target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 3
 
       - name: Upload JARs and Compose file
         uses: actions/upload-artifact@v4
